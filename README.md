@@ -154,3 +154,11 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 - **Phase 3 (12 Dec):** traceability and IoT cold chain mart.
 - **Demo (14 Dec):**
 - **Bonus:** unified fact constellation and master DAG.
+
+## Milestone 2 status
+
+| Spec layer | Status | Where to look |
+| :--- | :--- | :--- |
+| BI publish task (`publish_bi`) | Done | `src/publish_bi.py`, `src/pipeline_tasks.py`, `dags/phase1_pipeline.py` |
+| BI dashboards in Grafana (`BI-1`, `BI-2`, `BI-3`) | Done | `src/make_bi_dashboards.py`, `grafana/dashboards/bi-*.json` |
+| Milestone 2 PDF report & Excel deliverables | Done | `deliverables/Milestone.2.SDI.BI.Report.pdf`, `deliverables/Milestone.2.SDI.BI.Excel.xlsx` |
