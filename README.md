@@ -179,6 +179,8 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 - **Refresh 1 (`{"initial_load": false}`, Jan 2026):** 525,000 cumulative sales rows (+25,000); 27,972 cumulative hospital rows (+756).
 - **Refresh 2 (`{"initial_load": false}`, Feb 2026):** 551,250 cumulative sales rows (+26,250); 28,728 cumulative hospital rows (+756).
 
+- **Milestone 2 Demo Video:** [Milestone.2.SDI.BI.Video.mp4](https://drive.google.com/file/d/1Gmm4mZDOfILJoa48fK3Ec92JABuD5oF_/view?usp=sharing)
+
 ### Assumptions & notes
 
 - Grafana queries Postgres, so `publish_bi` copies `sum_*` tables from DuckDB into `bi_*` tables in Postgres after `build_summaries`.
