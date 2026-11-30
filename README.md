@@ -162,3 +162,25 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 | BI publish task (`publish_bi`) | Done | `src/publish_bi.py`, `src/pipeline_tasks.py`, `dags/phase1_pipeline.py` |
 | BI dashboards in Grafana (`BI-1`, `BI-2`, `BI-3`) | Done | `src/make_bi_dashboards.py`, `grafana/dashboards/bi-*.json` |
 | Milestone 2 PDF report & Excel deliverables | Done | `deliverables/Milestone.2.SDI.BI.Report.pdf`, `deliverables/Milestone.2.SDI.BI.Excel.xlsx` |
+
+### BI pipeline & DAG update (`phase1_pipeline`)
+
+- **`publish_bi`** (between `build_summaries` and `log_metrics`): Full-rebuilds the six DuckDB `sum_*` tables into Postgres as `bi_*` tables (`bi_hospital_month`, `bi_monthly_sales`, `bi_medicine_month`, `bi_pharmacy_month`, `bi_channel_segment_month`, `bi_delivery_otif`) on every run.
+
+### Dashboards (Milestone 2 — 22 panels in Grafana folder `Phase 1`)
+
+- **BI-1 (Hospital forecast vs actual and unfulfilled demand):** Reads `bi_hospital_month`; shows ~100.9% consumption-to-forecast ratio, 2,593 unfulfilled packs (0.04%), 162 stockout days, monthly trends, and shortfalls by hospital and therapeutic class.
+- **BI-2 (Channel revenue split and gross margin):** Reads `bi_monthly_sales`; shows ~$6.59M net sales, ~$1.54M gross margin (~23.4%), Physical Pharmacy (~83.1%) vs Ecommerce (~16.9%) split, monthly trends, and channel/pharmacy-type comparison.
+- **BI-3 (Fast vs slow moving medicines by therapeutic class):** Reads `bi_medicine_month`; shows top 10 fast and bottom 10 slow movers by packs sold, volume by therapeutic class, fastest/slowest medicine per class, and top-5 monthly trends.
+
+### Refresh progression (Initial load + two refreshes)
+
+- **Initial load (`{"initial_load": true}`, Jan 2023 – Dec 2025):** 500,000 sales rows; 27,216 hospital demand rows.
+- **Refresh 1 (`{"initial_load": false}`, Jan 2026):** 525,000 cumulative sales rows (+25,000); 27,972 cumulative hospital rows (+756).
+- **Refresh 2 (`{"initial_load": false}`, Feb 2026):** 551,250 cumulative sales rows (+26,250); 28,728 cumulative hospital rows (+756).
+
+### Assumptions & notes
+
+- Grafana queries Postgres, so `publish_bi` copies `sum_*` tables from DuckDB into `bi_*` tables in Postgres after `build_summaries`.
+- Ratios (margin % and consumption-to-forecast ratio) use `SUM / SUM` over selected rows rather than averaging monthly percentages.
+- Gross margin is ~23.4% across channels and pharmacy types in the source and generated data.
