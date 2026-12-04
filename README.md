@@ -186,3 +186,23 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 - Grafana queries Postgres, so `publish_bi` copies `sum_*` tables from DuckDB into `bi_*` tables in Postgres after `build_summaries`.
 - Ratios (margin % and consumption-to-forecast ratio) use `SUM / SUM` over selected rows rather than averaging monthly percentages.
 - Gross margin is ~23.4% across channels and pharmacy types in the source and generated data.
+
+---
+
+## Milestone 3 status (Phase 2 Milestone 1: IER Data Mart & BI)
+
+| Spec layer | Status | Where to look |
+| :--- | :--- | :--- |
+| IER data oversampling (`generator_ier.py`) | Done | `src/generator_ier.py`, `data/ier_generator_state.json` |
+| IER staging & validation (`MFG01-07`, `DLV01-06`, `WH01-07`) | Done | `src/config.py`, `src/validate.py` |
+| IER star schema ETL & pre-aggregated summaries | Done | `sql/50_ier_ddl.sql` – `sql/53_ier_build_summaries.sql`, `src/load_ier_warehouse.py` |
+| IER analytical queries & benchmarking (`Q11-Q15`) | Done | `src/queries_ier.py`, `src/run_queries_ier.py` |
+| IER Airflow DAG (`phase2_ier_pipeline`) | Done | `dags/phase2_ier_pipeline.py`, `src/pipeline_tasks_ier.py` |
+| IER BI dashboards in Grafana (`BI-4`, `BI-5`, `BI-6`) | Done | `src/make_ier_dashboards.py`, `grafana/dashboards/bi-4-*.json`, `bi-5-*.json`, `bi-6-*.json` |
+| Milestone 3 Report & Excel deliverables | Done | `deliverables/Milestone.3.Report.pdf`, `deliverables/Milestone.3.IER.DWH.Excel.xlsx`, `deliverables/Milestone.3.IER.BI.Excel.xlsx` |
+
+### IER Refresh Progression (Initial Load + Two Live Refreshes)
+
+- **Initial Load (`{"initial_load": true}`, 2023-01 to 2025-12-31):** 112,184 warehouse snapshots; 999 delivery lines; 561 manufacturing orders. Latest closing stock: 683,906 packs; FEFO: 96.43%; OTIF: 88.99%.
+- **Refresh 1 (`{"initial_load": false}`, Jan 2026):** 115,749 cumulative warehouse snapshots (+3,565); 1,027 delivery lines (+28); 581 manufacturing orders (+20). Latest closing stock: 418,473 packs; FEFO: 96.40%; OTIF: 87.93%.
+- **Refresh 2 (`{"initial_load": false}`, Feb 2026):** 118,969 cumulative warehouse snapshots (+3,220); 1,055 delivery lines (+28); 601 manufacturing orders (+20). Latest closing stock: 321,371 packs; FEFO: 96.40%; OTIF: 86.54%; <=90d at-risk value: $257,986.75.

@@ -4,7 +4,14 @@ import psycopg2
 from config import DB, ROOT
 
 SQL_DIR = ROOT / "sql"
-TABLES = ["stg_master_data", "stg_hospital_demand", "stg_pharmacy_sales"]  # order matters
+TABLES = [
+    "stg_master_data",
+    "stg_hospital_demand",
+    "stg_pharmacy_sales",
+    "stg_manufacturing",
+    "stg_manufacturer_delivery",
+    "stg_warehouse_inventory",
+]  # order matters
 
 RULES = []
 
@@ -93,6 +100,58 @@ rule(T, ID, "S15_delivery_date", "PharmacyDeliveryDate invalid or after the sale
      "safe_date(pharmacydeliverydate) IS NULL OR (safe_date(salesdate) IS NOT NULL "
      "AND safe_date(pharmacydeliverydate) > safe_date(salesdate))")
 
+# ------------------------- MANUFACTURING (IER) -------------------------
+T, ID = "stg_manufacturing", "manufacturingorderid"
+rule(T, ID, "MFG01_order_id_blank", "ManufacturingOrderID is blank",
+     "manufacturingorderid IS NULL OR trim(manufacturingorderid) = ''")
+rule(T, ID, "MFG02_duplicate_order", "ManufacturingOrderID already exists",
+     dup(T, "manufacturingorderid", "manufacturingorderid"))
+rule(T, ID, "MFG03_batch_id_blank", "ProductionBatchID is blank",
+     "productionbatchid IS NULL OR trim(productionbatchid) = ''")
+rule(T, ID, "MFG04_medicine_fk", "MedicineID is blank or not in validated master data",
+     "NOT EXISTS (SELECT 1 FROM stg_master_data m WHERE m.medicineid = s.medicineid AND m.validation_status = 'valid')")
+rule(T, ID, "MFG05_order_date", "OrderDate is not a valid YYYY-MM-DD date",
+     "safe_iso_date(orderdate) IS NULL")
+rule(T, ID, "MFG06_expiry_date", "ExpiryDate is not a valid YYYY-MM-DD date",
+     "safe_iso_date(expirydate) IS NULL")
+for c in ["plannedquantitypacks", "actualquantitypacks", "rejectedquantitypacks", "releasedquantitypacks"]:
+    rule(T, ID, f"MFG07_{c}", f"{c} is missing, not an integer, or negative",
+         f"safe_int({c}) IS NULL OR safe_int({c}) < 0")
+
+# ------------------------- MANUFACTURER DELIVERY (IER) -------------------------
+T, ID = "stg_manufacturer_delivery", "shipmentid"
+rule(T, ID, "DLV01_shipment_id_blank", "ShipmentID or ShipmentLineNumber is blank",
+     "shipmentid IS NULL OR trim(shipmentid) = '' OR safe_int(shipmentlinenumber) IS NULL")
+rule(T, ID, "DLV02_duplicate_line", "ShipmentID + ShipmentLineNumber already exists",
+     dup(T, "shipmentid, shipmentlinenumber", "shipmentid"))
+rule(T, ID, "DLV03_medicine_fk", "MedicineID is blank or not in validated master data",
+     "NOT EXISTS (SELECT 1 FROM stg_master_data m WHERE m.medicineid = s.medicineid AND m.validation_status = 'valid')")
+rule(T, ID, "DLV04_dates", "DispatchDate, PromisedDeliveryDate, or ActualDeliveryDate is not YYYY-MM-DD",
+     "safe_iso_date(dispatchdate) IS NULL OR safe_iso_date(promiseddeliverydate) IS NULL OR safe_iso_date(actualdeliverydate) IS NULL")
+for c in ["shippedquantitypacks", "receivedquantitypacks", "damagedquantitypacks", "shortquantitypacks"]:
+    rule(T, ID, f"DLV05_{c}", f"{c} is missing, not an integer, or negative",
+         f"safe_int({c}) IS NULL OR safe_int({c}) < 0")
+rule(T, ID, "DLV06_freight_cost", "FreightCostUSD missing or negative",
+     "safe_num(freightcostusd) IS NULL OR safe_num(freightcostusd) < 0")
+
+# ------------------------- WAREHOUSE INVENTORY (IER) -------------------------
+T, ID = "stg_warehouse_inventory", "inventorysnapshotid"
+rule(T, ID, "WH01_snapshot_id_blank", "InventorySnapshotID is blank",
+     "inventorysnapshotid IS NULL OR trim(inventorysnapshotid) = ''")
+rule(T, ID, "WH02_duplicate_snapshot", "InventorySnapshotID already exists",
+     dup(T, "inventorysnapshotid", "inventorysnapshotid"))
+rule(T, ID, "WH03_medicine_fk", "MedicineID is blank or not in validated master data",
+     "NOT EXISTS (SELECT 1 FROM stg_master_data m WHERE m.medicineid = s.medicineid AND m.validation_status = 'valid')")
+rule(T, ID, "WH04_snapshot_date", "SnapshotDate is not a valid YYYY-MM-DD date",
+     "safe_iso_date(snapshotdate) IS NULL")
+rule(T, ID, "WH05_expiry_date", "BatchExpiryDate is not a valid YYYY-MM-DD date",
+     "safe_iso_date(batchexpirydate) IS NULL")
+for c in ["openingquantitypacks", "receivedquantitypacks", "shippedquantitypacks", "closingquantitypacks", "availablequantitypacks"]:
+    rule(T, ID, f"WH06_{c}", f"{c} is missing, not an integer, or negative",
+         f"safe_int({c}) IS NULL OR safe_int({c}) < 0")
+rule(T, ID, "WH07_warehouse_blank", "WarehouseID is blank",
+     "warehouseid IS NULL OR trim(warehouseid) = ''")
+
 
 # ------------------------- setup + runner -------------------------
 def ensure_schema(cur):
@@ -108,6 +167,9 @@ def ensure_schema(cur):
     cur.execute("CREATE INDEX IF NOT EXISTS ix_hosp_grain ON stg_hospital_demand (hospitalid, medicineid, demandmonth)")
     cur.execute("CREATE INDEX IF NOT EXISTS ix_master_batch_med ON stg_master_data (batch_id, medicineid)")
     cur.execute("CREATE INDEX IF NOT EXISTS ix_master_med ON stg_master_data (medicineid)")
+    cur.execute("CREATE INDEX IF NOT EXISTS ix_mfg_order ON stg_manufacturing (manufacturingorderid)")
+    cur.execute("CREATE INDEX IF NOT EXISTS ix_dlv_line ON stg_manufacturer_delivery (shipmentid, shipmentlinenumber)")
+    cur.execute("CREATE INDEX IF NOT EXISTS ix_wh_snap ON stg_warehouse_inventory (inventorysnapshotid)")
     parts = [f"""SELECT batch_id, '{t}' AS source_table, count(*) AS rows_staged,
                    count(*) FILTER (WHERE validation_status = 'valid') AS rows_valid,
                    count(*) FILTER (WHERE validation_status = 'rejected') AS rows_rejected,

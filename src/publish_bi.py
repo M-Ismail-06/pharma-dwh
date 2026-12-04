@@ -12,6 +12,11 @@ TABLES = {
     "sum_channel_segment_month": "bi_channel_segment_month",
     "sum_delivery_otif": "bi_delivery_otif",
     "sum_hospital_month": "bi_hospital_month",
+    "sum_ier_warehouse_daily": "bi_ier_warehouse_daily",
+    "sum_ier_expiry_matrix": "bi_ier_expiry_matrix",
+    "sum_ier_fefo_warehouse": "bi_ier_fefo_warehouse",
+    "sum_ier_replenishment_month": "bi_ier_replenishment_month",
+    "sum_ier_batch_production": "bi_ier_batch_production",
 }
 FLOATS = ("DECIMAL", "DOUBLE", "FLOAT", "HUGEINT")
 INTS = ("BIGINT", "INTEGER", "SMALLINT", "TINYINT", "UBIGINT", "UINTEGER")
@@ -21,7 +26,10 @@ def run():
     con = duckdb.connect(str(DUCKDB_PATH), read_only=True)
     pg = psycopg2.connect(**DB)
     cur = pg.cursor()
+    existing = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='main'").fetchall()}
     for src, dst in TABLES.items():
+        if src not in existing:
+            continue
         cols = [(r[0], r[1].upper()) for r in con.execute(f"DESCRIBE {src}").fetchall()]
         select, ddl = [], []
         for name, typ in cols:

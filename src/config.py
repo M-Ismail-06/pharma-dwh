@@ -24,6 +24,9 @@ API_URL = os.getenv("INGEST_API_URL", "http://localhost:8000/ingest")
 # file-name prefix -> staging table
 FILE_MAP = {
     "01_master_data": "stg_master_data",
+    "02_manufacturing_data": "stg_manufacturing",
+    "03_manufacturer_delivery_data": "stg_manufacturer_delivery",
+    "04_warehouse_data": "stg_warehouse_inventory",
     "05_pharmacy_sales_data": "stg_pharmacy_sales",
     "06_hospital_demand_data": "stg_hospital_demand",
 }
