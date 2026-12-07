@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/340a4f66-eeec-407d-94bb-edaaabceef54
+
 # Pharma Cold Chain DWH + BI Pipeline
 
 Intelligent Data Architectures, Fall 2026 | Phase 1: Sales & Demand Intelligence (SDI) data mart | **Milestone 1** (pipeline up to the query layer)
