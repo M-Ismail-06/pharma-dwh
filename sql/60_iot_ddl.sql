@@ -1,0 +1,14 @@
+CREATE SEQUENCE IF NOT EXISTS seq_device_key START 1;
+CREATE SEQUENCE IF NOT EXISTS seq_vehicle_key START 1;
+CREATE SEQUENCE IF NOT EXISTS seq_reading_flags_key START 1;
+CREATE TABLE IF NOT EXISTS dim_device (device_key BIGINT PRIMARY KEY, device_id VARCHAR NOT NULL UNIQUE, device_type VARCHAR, asset_type VARCHAR, warehouse_id VARCHAR, storage_zone_id VARCHAR, storage_min_temp_c DOUBLE, storage_max_temp_c DOUBLE, max_humidity_pct DOUBLE);
+CREATE TABLE IF NOT EXISTS dim_vehicle (vehicle_key BIGINT PRIMARY KEY, carrier_id VARCHAR NOT NULL, carrier_name VARCHAR, transport_mode VARCHAR, UNIQUE (carrier_id, transport_mode));
+CREATE TABLE IF NOT EXISTS dim_time_of_day (time_key INTEGER PRIMARY KEY, hour_label VARCHAR, shift_name VARCHAR, is_night BOOLEAN);
+CREATE TABLE IF NOT EXISTS dim_reading_flags (flag_key BIGINT PRIMARY KEY, door_open_flag BOOLEAN, late_arrival_flag BOOLEAN, humidity_breach_flag BOOLEAN, alert_severity VARCHAR, reading_quality VARCHAR, UNIQUE (door_open_flag, late_arrival_flag, humidity_breach_flag, alert_severity, reading_quality));
+INSERT OR IGNORE INTO dim_device VALUES (-1, 'N/A', 'Unknown', 'Unknown', 'N/A', 'N/A', NULL, NULL, NULL);
+INSERT OR IGNORE INTO dim_vehicle VALUES (-1, 'N/A', 'Warehouse storage - no vehicle', 'None');
+INSERT OR IGNORE INTO dim_reading_flags VALUES (-1, FALSE, FALSE, FALSE, 'Unknown', 'Unknown');
+INSERT OR IGNORE INTO dim_time_of_day SELECT h, printf('%02d:00', h), CASE WHEN h < 6 THEN 'Night' WHEN h < 12 THEN 'Morning' WHEN h < 18 THEN 'Afternoon' ELSE 'Evening' END, (h < 6 OR h >= 22) FROM range(0, 24) t(h);
+CREATE TABLE IF NOT EXISTS fact_sensor_reading (sensor_reading_id VARCHAR PRIMARY KEY, date_key INTEGER, time_key INTEGER, device_key BIGINT, warehouse_key BIGINT, zone_key BIGINT, vehicle_key BIGINT, flag_key BIGINT, event_ts TIMESTAMP, ingestion_ts TIMESTAMP, temperature_c DOUBLE, humidity_pct DOUBLE, shock_g DOUBLE, battery_pct DOUBLE, signal_dbm DOUBLE, storage_min_temp_c DOUBLE, storage_max_temp_c DOUBLE, latency_seconds INTEGER, temp_breach_flag BOOLEAN, degrees_outside_range DOUBLE, load_batch_id VARCHAR);
+CREATE TABLE IF NOT EXISTS sum_thermal_exposure_hourly (device_key BIGINT, warehouse_id VARCHAR, hour_ts TIMESTAMP, date_key INTEGER, time_key INTEGER, readings INTEGER, avg_temp_c DOUBLE, min_temp_c DOUBLE, max_temp_c DOUBLE, breach_readings INTEGER, degree_hours DOUBLE, PRIMARY KEY (device_key, hour_ts));
+CREATE TABLE IF NOT EXISTS stream_batch_log (batch_id VARCHAR PRIMARY KEY, run_ts TIMESTAMP, source_file VARCHAR, rows_staged INTEGER, rows_valid INTEGER, rows_rejected INTEGER, rows_loaded INTEGER, breach_rows INTEGER, suspect_rows INTEGER, duration_seconds DOUBLE, status VARCHAR);

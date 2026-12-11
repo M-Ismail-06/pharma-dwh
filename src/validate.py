@@ -11,6 +11,7 @@ TABLES = [
     "stg_manufacturing",
     "stg_manufacturer_delivery",
     "stg_warehouse_inventory",
+    "stg_iot_readings",
 ]  # order matters
 
 RULES = []
@@ -153,6 +154,25 @@ rule(T, ID, "WH07_warehouse_blank", "WarehouseID is blank",
      "warehouseid IS NULL OR trim(warehouseid) = ''")
 
 
+# ------------------------- IOT STREAMING (Phase 3) -------------------------
+T, ID = "stg_iot_readings", "sensorreadingid"
+rule(T, ID, "IOT01_reading_id_blank", "SensorReadingID is blank",
+     "sensorreadingid IS NULL OR trim(sensorreadingid) = ''")
+rule(T, ID, "IOT02_duplicate_reading", "SensorReadingID already exists",
+     dup(T, "sensorreadingid", "sensorreadingid"))
+rule(T, ID, "IOT03_device_blank", "DeviceID or WarehouseID is blank",
+     "deviceid IS NULL OR trim(deviceid) = '' OR warehouseid IS NULL OR trim(warehouseid) = ''")
+rule(T, ID, "IOT04_event_timestamp", "EventTimestampUTC is not a valid YYYY-MM-DDTHH:MI:SSZ timestamp",
+     "eventtimestamputc IS NULL OR eventtimestamputc !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'")
+rule(T, ID, "IOT05_temperature_plausible", "TemperatureC is missing or physically impossible (outside -40 to 60)",
+     "safe_num(temperaturec) IS NULL OR safe_num(temperaturec) < -40 OR safe_num(temperaturec) > 60")
+rule(T, ID, "IOT06_storage_range", "Storage min/max temperature missing or min is not below max",
+     "safe_num(storagemintempc) IS NULL OR safe_num(storagemaxtempc) IS NULL OR "
+     "safe_num(storagemintempc) >= safe_num(storagemaxtempc)")
+rule(T, ID, "IOT07_breach_flag_dynamic", "TemperatureBreachFlag disagrees with the reading's own min/max range",
+     "temperaturebreachflag IS DISTINCT FROM CASE WHEN safe_num(temperaturec) < safe_num(storagemintempc) "
+     "OR safe_num(temperaturec) > safe_num(storagemaxtempc) THEN 'Y' ELSE 'N' END")
+
 # ------------------------- setup + runner -------------------------
 def ensure_schema(cur):
     cur.execute((SQL_DIR / "00_validation_functions.sql").read_text(encoding="utf-8"))
@@ -167,9 +187,12 @@ def ensure_schema(cur):
     cur.execute("CREATE INDEX IF NOT EXISTS ix_hosp_grain ON stg_hospital_demand (hospitalid, medicineid, demandmonth)")
     cur.execute("CREATE INDEX IF NOT EXISTS ix_master_batch_med ON stg_master_data (batch_id, medicineid)")
     cur.execute("CREATE INDEX IF NOT EXISTS ix_master_med ON stg_master_data (medicineid)")
-    cur.execute("CREATE INDEX IF NOT EXISTS ix_mfg_order ON stg_manufacturing (manufacturingorderid)")
-    cur.execute("CREATE INDEX IF NOT EXISTS ix_dlv_line ON stg_manufacturer_delivery (shipmentid, shipmentlinenumber)")
-    cur.execute("CREATE INDEX IF NOT EXISTS ix_wh_snap ON stg_warehouse_inventory (inventorysnapshotid)")
+    if "stg_manufacturing" in TABLES:
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_mfg_order ON stg_manufacturing (manufacturingorderid)")
+    if "stg_manufacturer_delivery" in TABLES:
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_dlv_line ON stg_manufacturer_delivery (shipmentid, shipmentlinenumber)")
+    if "stg_warehouse_inventory" in TABLES:
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_wh_snap ON stg_warehouse_inventory (inventorysnapshotid)")
     parts = [f"""SELECT batch_id, '{t}' AS source_table, count(*) AS rows_staged,
                    count(*) FILTER (WHERE validation_status = 'valid') AS rows_valid,
                    count(*) FILTER (WHERE validation_status = 'rejected') AS rows_rejected,
@@ -182,7 +205,10 @@ def ensure_schema(cur):
                    FROM rejected_records GROUP BY source_table, rule_name""")
 
 
-def run(reset=False):
+def run(reset=False, only=None):
+    global TABLES
+    if only:
+        TABLES = [t for t in TABLES if t in only]
     conn = psycopg2.connect(**DB, options="-c statement_timeout=900000")  # 15 min safety net
     cur = conn.cursor()
     try:
@@ -234,4 +260,5 @@ def run(reset=False):
 
 
 if __name__ == "__main__":
-    run(reset="--reset" in sys.argv)
+    only = [a.split("=",1)[1] for a in sys.argv if a.startswith("--only=")]
+    run(reset="--reset" in sys.argv, only=only or None)

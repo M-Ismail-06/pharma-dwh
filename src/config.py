@@ -29,6 +29,7 @@ FILE_MAP = {
     "04_warehouse_data": "stg_warehouse_inventory",
     "05_pharmacy_sales_data": "stg_pharmacy_sales",
     "06_hospital_demand_data": "stg_hospital_demand",
+    "07_iot_streaming_data": "stg_iot_readings",
 }
 
 # The hospital CSV has a mislabelled header (found during profiling)
