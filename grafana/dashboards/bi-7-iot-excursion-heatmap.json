@@ -1,0 +1,518 @@
+{
+ "uid": "bi-iot-excursions",
+ "title": "BI-7 Cold-chain excursion heatmap",
+ "tags": [
+  "phase3",
+  "bi"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 0,
+ "refresh": "",
+ "time": {
+  "from": "2023-01-01T00:00:00Z",
+  "to": "2026-03-01T00:00:00Z"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Excursion episodes",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(*) AS episodes FROM bi_iot_excursions"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Breach rate (valid readings)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT 100.0*sum(breach_readings)/sum(readings) AS pct FROM bi_iot_excursion_heatmap"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Thermal exposure (degree-hours)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT sum(degree_hours) AS dh FROM bi_iot_excursion_heatmap"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Worst excursion (deg outside range)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT max(max_degrees_outside) AS worst FROM bi_iot_excursions"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Longest excursion (hours)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT max(duration_hours) AS hrs FROM bi_iot_excursions"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Night share of breaches",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT 100.0*sum(breach_readings) FILTER (WHERE shift_name='Night')/NULLIF(sum(breach_readings),0) AS pct FROM bi_iot_excursion_heatmap"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "table",
+   "title": "Heatmap: breaches by warehouse / zone and hour of day",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT warehouse_id || ' ' || storage_condition AS \"Warehouse / zone\", sum(breach_readings) FILTER (WHERE hour_of_day=0) AS \"00h\", sum(breach_readings) FILTER (WHERE hour_of_day=3) AS \"03h\", sum(breach_readings) FILTER (WHERE hour_of_day=6) AS \"06h\", sum(breach_readings) FILTER (WHERE hour_of_day=9) AS \"09h\", sum(breach_readings) FILTER (WHERE hour_of_day=12) AS \"12h\", sum(breach_readings) FILTER (WHERE hour_of_day=15) AS \"15h\", sum(breach_readings) FILTER (WHERE hour_of_day=18) AS \"18h\", sum(breach_readings) FILTER (WHERE hour_of_day=21) AS \"21h\" FROM bi_iot_excursion_heatmap GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "continuous-GrYlRd"
+     },
+     "custom": {
+      "cellOptions": {
+       "type": "color-background",
+       "mode": "gradient"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "Warehouse.*|Weekday"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "type": "table",
+   "title": "Heatmap: breaches by weekday and hour of day",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT day_name AS \"Weekday\", sum(breach_readings) FILTER (WHERE hour_of_day=0) AS \"00h\", sum(breach_readings) FILTER (WHERE hour_of_day=3) AS \"03h\", sum(breach_readings) FILTER (WHERE hour_of_day=6) AS \"06h\", sum(breach_readings) FILTER (WHERE hour_of_day=9) AS \"09h\", sum(breach_readings) FILTER (WHERE hour_of_day=12) AS \"12h\", sum(breach_readings) FILTER (WHERE hour_of_day=15) AS \"15h\", sum(breach_readings) FILTER (WHERE hour_of_day=18) AS \"18h\", sum(breach_readings) FILTER (WHERE hour_of_day=21) AS \"21h\" FROM bi_iot_excursion_heatmap GROUP BY day_of_week, day_name ORDER BY day_of_week"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "continuous-GrYlRd"
+     },
+     "custom": {
+      "cellOptions": {
+       "type": "color-background",
+       "mode": "gradient"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "Warehouse.*|Weekday"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 9,
+   "type": "barchart",
+   "title": "Thermal exposure (degree-hours) by shift",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT shift_name AS shift, sum(degree_hours) AS degree_hours, sum(breach_readings) AS breaches FROM bi_iot_excursion_heatmap GROUP BY shift_name ORDER BY 2 DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "Excursion episodes per month",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 12,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT date_trunc('month', to_date(start_date_key::text,'YYYYMMDD'))::timestamp AS time, count(*) AS episodes FROM bi_iot_excursions GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 11,
+   "type": "table",
+   "title": "Worst 10 excursions",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 14,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT d.device_id, d.warehouse_id, d.storage_zone_id, e.start_ts, e.readings_count, e.duration_hours, round(e.max_degrees_outside::numeric,2) AS max_deg_outside, e.peak_temp_c FROM bi_iot_excursions e JOIN bi_dim_device d ON d.device_key = e.device_key ORDER BY e.max_degrees_outside DESC, e.duration_hours DESC LIMIT 10"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 12,
+   "type": "table",
+   "title": "Exposure by device",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 20,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT d.device_id, d.warehouse_id, d.asset_type, count(*) AS episodes, round(sum(e.duration_hours)::numeric,1) AS excursion_hours, round(max(e.max_degrees_outside)::numeric,2) AS worst_deg FROM bi_iot_excursions e JOIN bi_dim_device d ON d.device_key = e.device_key GROUP BY 1,2,3 ORDER BY 4 DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  }
+ ]
+}

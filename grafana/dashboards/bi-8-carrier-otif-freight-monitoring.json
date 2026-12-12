@@ -1,0 +1,528 @@
+{
+ "uid": "bi-carrier-cold-chain",
+ "title": "BI-8 Carrier OTIF, freight and cold-chain monitoring",
+ "tags": [
+  "phase3",
+  "bi"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 0,
+ "refresh": "",
+ "time": {
+  "from": "2023-01-01T00:00:00Z",
+  "to": "2026-03-01T00:00:00Z"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "gauge",
+   "title": "OTIF %",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT 100.0*sum(otif_lines)/sum(lines) AS otif FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 85
+       },
+       {
+        "color": "green",
+        "value": 95
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Total freight (USD)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT sum(freight_cost_usd) AS usd FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Freight per unit shipped",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT sum(freight_cost_usd)/sum(shipped_qty) AS usd_unit FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "decimals": 3
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Damage rate",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT 100.0*sum(damaged_qty)/sum(shipped_qty) AS pct FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Short-shipment rate",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT 100.0*sum(short_qty)/sum(shipped_qty) AS pct FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Avg delay (days)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT sum(avg_delay_days*lines)/sum(lines) AS d FROM bi_iot_carrier_warehouse"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "table",
+   "title": "Carrier scorecard (OTIF vs cost vs destination cold-chain exposure)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 14,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT carrier_name AS carrier, transport_mode AS mode, sum(lines) AS lines, round((100.0*sum(otif_lines)/sum(lines))::numeric,1) AS otif_pct, round((sum(freight_cost_usd)/sum(shipped_qty))::numeric,3) AS freight_per_unit, round((100.0*sum(damaged_qty)/sum(shipped_qty))::numeric,2) AS damage_pct, round((sum(avg_delay_days*lines)/sum(lines))::numeric,2) AS avg_delay_days, round((100.0*sum(breach_readings)/NULLIF(sum(iot_readings),0))::numeric,2) AS dest_breach_pct FROM bi_iot_carrier_warehouse GROUP BY 1,2 ORDER BY 4 DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "type": "barchart",
+   "title": "OTIF % by transport mode",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 5,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT transport_mode AS mode, 100.0*sum(otif_lines)/sum(lines) AS otif_pct FROM bi_iot_carrier_warehouse GROUP BY 1 ORDER BY 2 DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 9,
+   "type": "barchart",
+   "title": "OTIF %: warehouse-months with vs without cold-chain excursions",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT CASE WHEN coalesce(breach_readings,0)>0 THEN 'With excursions' ELSE 'No excursions' END AS grp, 100.0*sum(otif_lines)/sum(lines) AS otif_pct FROM bi_iot_carrier_warehouse WHERE iot_readings IS NOT NULL GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "type": "table",
+   "title": "Warehouse view: OTIF vs breach rate vs degree-hours",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 13,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "WITH o AS (SELECT warehouse_id, 100.0*sum(otif_lines)/sum(lines) AS otif_pct, sum(freight_cost_usd) AS freight_usd FROM bi_iot_carrier_warehouse GROUP BY 1), h AS (SELECT warehouse_id, 100.0*sum(breach_readings)/sum(readings) AS breach_pct, sum(degree_hours) AS degree_hours FROM bi_iot_excursion_heatmap GROUP BY 1) SELECT o.warehouse_id, round(o.otif_pct::numeric,1) AS otif_pct, round(o.freight_usd::numeric,0) AS freight_usd, round(h.breach_pct::numeric,2) AS breach_pct, round(h.degree_hours::numeric,0) AS degree_hours FROM o LEFT JOIN h USING (warehouse_id) ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "OTIF % per month",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT (year_month||'-01')::timestamp AS time, 100.0*sum(otif_lines)/sum(lines) AS otif_pct FROM bi_iot_carrier_warehouse GROUP BY year_month ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Freight cost per unit per month",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT (year_month||'-01')::timestamp AS time, sum(freight_cost_usd)/sum(shipped_qty) AS usd_per_unit FROM bi_iot_carrier_warehouse GROUP BY year_month ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Monitoring: breach rate and degree-hours per month (IoT)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 29,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT (year_month||'-01')::timestamp AS time, 100.0*sum(breach_readings)/sum(readings) AS breach_pct, sum(degree_hours) AS degree_hours FROM bi_iot_excursion_heatmap GROUP BY year_month ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  }
+ ]
+}
