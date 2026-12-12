@@ -17,6 +17,13 @@ TABLES = {
     "sum_ier_fefo_warehouse": "bi_ier_fefo_warehouse",
     "sum_ier_replenishment_month": "bi_ier_replenishment_month",
     "sum_ier_batch_production": "bi_ier_batch_production",
+    "sum_iot_excursion_heatmap": "bi_iot_excursion_heatmap",
+    "sum_iot_stream_daily": "bi_iot_stream_daily",
+    "sum_iot_carrier_warehouse": "bi_iot_carrier_warehouse",
+    "sum_thermal_exposure_hourly": "bi_thermal_exposure_hourly",
+    "fact_shipment_excursion": "bi_iot_excursions",
+    "stream_batch_log": "bi_stream_batch_log",
+    "dim_device": "bi_dim_device",
 }
 FLOATS = ("DECIMAL", "DOUBLE", "FLOAT", "HUGEINT")
 INTS = ("BIGINT", "INTEGER", "SMALLINT", "TINYINT", "UBIGINT", "UINTEGER")

@@ -30,6 +30,7 @@ def load_iot_facts(con):
     run_sql_file(con, "62_iot_load_facts.sql")
     run_sql_file(con, "62b_iot_excursions.sql")
     run_sql_file(con, "63_iot_thermal_exposure.sql")
+    run_sql_file(con, "64_iot_bi_summaries.sql")
     write_batch_log(con, time.time() - t0)
     con.execute("INSERT OR IGNORE INTO etl_loaded_batches SELECT 'stg_iot_readings', batch_id, current_timestamp, count(*) FROM etl_raw_iot GROUP BY batch_id")
     print(f"IoT facts done in {time.time() - t0:.1f}s")
