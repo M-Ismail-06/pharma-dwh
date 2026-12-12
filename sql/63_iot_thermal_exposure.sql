@@ -1,0 +1,2 @@
+DELETE FROM sum_thermal_exposure_hourly;
+INSERT INTO sum_thermal_exposure_hourly SELECT s.device_key, max(w.warehouse_id), date_trunc('hour', s.event_ts), max(s.date_key), max(s.time_key), count(*), avg(s.temperature_c), min(s.temperature_c), max(s.temperature_c), sum(s.temp_breach_flag::int), sum(s.degrees_outside_range) * 3.0 FROM fact_sensor_reading s JOIN dim_reading_flags f ON f.flag_key = s.flag_key JOIN dim_warehouse w ON w.warehouse_key = s.warehouse_key WHERE f.reading_quality NOT ILIKE 'suspect%' GROUP BY s.device_key, date_trunc('hour', s.event_ts);
