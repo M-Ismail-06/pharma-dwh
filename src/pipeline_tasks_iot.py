@@ -54,3 +54,10 @@ def load_iot_facts():
 def publish_iot_bi():
     import runpy
     runpy.run_path(str(SRC / "publish_bi.py"), run_name="__main__")
+
+
+def log_iot_metrics():
+    import runpy
+    runpy.run_path(str(SRC / "collect_storage_metrics.py"), run_name="__main__")
+    import run_queries_iot
+    run_queries_iot.run("pipeline_iot", replace=False)

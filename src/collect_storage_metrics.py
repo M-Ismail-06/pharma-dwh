@@ -20,6 +20,7 @@ PG_TABLES = {   # table: (domain, date column or None, date_fn)
     "stg_manufacturing": ("Manufacturing (IER)", "orderdate", "safe_iso_date"),
     "stg_manufacturer_delivery": ("Replenishment (IER)", "dispatchdate", "safe_iso_date"),
     "stg_warehouse_inventory": ("Warehouse Inventory (IER)", "snapshotdate", "safe_iso_date"),
+    "stg_iot_readings": ("IoT streaming (EET)", "left(eventtimestamputc, 10)", "safe_iso_date"),
     "ingestion_log": ("Pipeline logs", None, None),
     "rejected_records": ("Pipeline logs", None, None),
     "query_log": ("Pipeline logs", None, None),
@@ -43,6 +44,10 @@ DUCK_TABLES = {
     "sum_ier_fefo_warehouse": "Warehouse Inventory (IER)",
     "sum_ier_replenishment_month": "Replenishment (IER)",
     "sum_ier_batch_production": "Manufacturing (IER)",
+    "dim_device": "IoT streaming (EET)", "dim_vehicle": "IoT streaming (EET)", "dim_time_of_day": "IoT streaming (EET)", "dim_reading_flags": "IoT streaming (EET)",
+    "fact_sensor_reading": "IoT streaming (EET)", "fact_shipment_excursion": "IoT streaming (EET)", "stream_batch_log": "IoT streaming (EET)",
+    "sum_thermal_exposure_hourly": "IoT streaming (EET)", "sum_iot_excursion_heatmap": "IoT streaming (EET)", "sum_iot_stream_daily": "IoT streaming (EET)",
+    "sum_iot_carrier_warehouse": "IoT streaming (EET)", "sum_batch_cold_chain_trace": "IoT streaming (EET)",
 }
 FACT_DATES = {
     "fact_pharmacy_sales": "sales_date_key",
@@ -50,6 +55,7 @@ FACT_DATES = {
     "fact_inventory_snapshot": "snapshot_date_key",
     "fact_replenishment": "dispatch_date_key",
     "fact_batch_production": "order_date_key",
+    "fact_sensor_reading": "date_key", "fact_shipment_excursion": "start_date_key",
 }
 
 now = datetime.now()

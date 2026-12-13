@@ -32,5 +32,6 @@ with DAG(
     facts = PythonOperator(task_id="load_iot_facts", python_callable=t.load_iot_facts)
 
     publish = PythonOperator(task_id="publish_bi", python_callable=t.publish_iot_bi)
+    metrics = PythonOperator(task_id="log_iot_metrics", python_callable=t.log_iot_metrics)
 
-    ingest >> validate >> dims >> facts >> publish
+    ingest >> validate >> dims >> facts >> publish >> metrics
