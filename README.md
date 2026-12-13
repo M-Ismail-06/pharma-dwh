@@ -217,12 +217,60 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 
 **Demo video:** [Milestone.4.EET.DWH.BI.Video](https://www.veed.io/view/eb606de3-99fb-45d3-99ac-f3a473934a28?panel=share)
 
-| Deliverable | File |
-|---|---|
-| Report | `deliverables/Milestone.4.Report.pdf` |
-| DWH Excel | `deliverables/Milestone.4.EET.DWH.Excel.xlsx` |
-| BI Excel | `deliverables/Milestone.4.EET.BI.Excel.xlsx` |
-| Airflow DAG | `dags/phase3_iot_pipeline.py` |
-| Dashboards | DE-4, BI-7, BI-8 in `grafana/dashboards/` |
+We track warehouse temperature and humidity to see when and where storage went out of range, and which batches were stored there. The IoT stream and the refresh months are **simulated**.
 
-The IoT stream and the two refresh months (Jan and Feb 2026) are simulated.
+### Pipeline
+Airflow DAG `phase3_iot_pipeline` (one run per month setting):
+
+`ingest_iot -> validate_iot -> load_iot_dimensions -> load_iot_facts -> publish_bi -> log_iot_metrics`
+
+### Data warehouse (DuckDB)
+| Type | Tables |
+|---|---|
+| New dimensions | `dim_device`, `dim_vehicle`, `dim_time_of_day`, `dim_reading_flags` |
+| Reused dimensions | date, warehouse, storage zone, carrier, batch |
+| Facts | `fact_sensor_reading` (1 reading), `fact_shipment_excursion` (1 excursion episode) |
+| Summaries | hourly thermal exposure, excursion heatmap, stream daily, carrier-warehouse, batch trace |
+| Validation | rules IOT01 to IOT07; rejected rows are kept in `rejected_records` |
+
+### What we added (our ideas)
+- **Degree-hours score:** degrees outside the range x 3 hours. It shows how serious a problem is, not only how often.
+- **Excursion episodes:** readings out of range in a row are grouped into one event.
+- **Batch trace:** links a batch to storage conditions, carriers and OTIF.
+- **Dynamic range check:** each reading is checked against its own zone limits.
+- **Dashboards as code:** Python generates the Grafana JSON, and queries are checked first.
+- **Replay script:** `src/reset_iot_refreshes.py` resets the data so both refreshes can be shown again.
+- **Query tuning:** 9 queries (Q21 to Q29); optimized results match the baseline, speedup 1.0x to 10.5x.
+
+### Dashboards
+| Dashboard | Shows |
+|---|---|
+| DE-2, DE-3 (updated) | IoT storage size and query speed |
+| DE-4 | Streaming load: rows, latency, data quality, batch log |
+| BI-7 | Excursion heatmaps, degree-hours, worst excursions, batch trace |
+| BI-8 | Carrier OTIF, freight cost, cold-chain exposure at destination warehouses |
+
+### Results after two refreshes
+| Run | Readings | Valid breaches | Critical alerts | Degree-hours |
+|---|---|---|---|---|
+| Initial (to Dec 2025) | 72,174 | 264 | 75 | 1,750.95 |
+| Refresh 1 (Jan 2026) | 74,406 | 274 | 83 | 1,826.13 |
+| Refresh 2 (Feb 2026) | 76,422 | 284 | 97 | 1,946.67 |
+
+The simulated cooling failure gives a 24-hour excursion, 7.84 C outside range.
+
+### Deliverables
+| File | Content |
+|---|---|
+| `deliverables/Milestone.4.Report.pdf` | Data engineering dashboard analysis, problems and solutions, approach for DWH and BI |
+| `deliverables/Milestone.4.EET.DWH.Excel.xlsx` | Requirements, source profile, transformation rules, dimensions, facts, star schema, bus matrix, refresh log |
+| `deliverables/Milestone.4.EET.BI.Excel.xlsx` | Requirements, dashboard plan and queries, as-built dashboards, KPI values, assumptions, refresh log |
+
+### How to run
+```bash
+bash run_dag.sh                       # after the initial run: triggers Jan and Feb
+python3 src/reset_iot_refreshes.py    # go back to the initial state
+```
+
+### Limits
+Sensors are only in three warehouses, not in vehicles. A batch trace shows exposure, not proven product damage. Delivery data did not change in this phase.
