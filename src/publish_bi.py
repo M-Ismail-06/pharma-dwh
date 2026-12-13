@@ -24,6 +24,7 @@ TABLES = {
     "fact_shipment_excursion": "bi_iot_excursions",
     "stream_batch_log": "bi_stream_batch_log",
     "dim_device": "bi_dim_device",
+    "sum_batch_cold_chain_trace": "bi_batch_cold_chain_trace",
 }
 FLOATS = ("DECIMAL", "DOUBLE", "FLOAT", "HUGEINT")
 INTS = ("BIGINT", "INTEGER", "SMALLINT", "TINYINT", "UBIGINT", "UINTEGER")

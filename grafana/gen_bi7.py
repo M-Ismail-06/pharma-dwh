@@ -20,4 +20,11 @@ P.append(panel("barchart", "Thermal exposure (degree-hours) by shift", "SELECT s
 P.append(panel("timeseries", "Excursion episodes per month", "SELECT date_trunc('month', to_date(start_date_key::text,'YYYYMMDD'))::timestamp AS time, count(*) AS episodes FROM bi_iot_excursions GROUP BY 1 ORDER BY 1", 8, 12, 16, 8, fmt="time_series"))
 P.append(panel("table", "Worst 10 excursions", "SELECT d.device_id, d.warehouse_id, d.storage_zone_id, e.start_ts, e.readings_count, e.duration_hours, round(e.max_degrees_outside::numeric,2) AS max_deg_outside, e.peak_temp_c FROM bi_iot_excursions e JOIN bi_dim_device d ON d.device_key = e.device_key ORDER BY e.max_degrees_outside DESC, e.duration_hours DESC LIMIT 10", 0, 20, 14, 8))
 P.append(panel("table", "Exposure by device", "SELECT d.device_id, d.warehouse_id, d.asset_type, count(*) AS episodes, round(sum(e.duration_hours)::numeric,1) AS excursion_hours, round(max(e.max_degrees_outside)::numeric,2) AS worst_deg FROM bi_iot_excursions e JOIN bi_dim_device d ON d.device_key = e.device_key GROUP BY 1,2,3 ORDER BY 4 DESC", 14, 20, 10, 8))
-save("bi-7-iot-excursion-heatmap.json", "bi-iot-excursions", "BI-7 Cold-chain excursion heatmap", ["phase3", "bi"], P)
+T = "bi_batch_cold_chain_trace"
+P.append(panel("stat", "Batches stored in monitored zones", f"SELECT count(DISTINCT production_batch_id) AS batches FROM {T}", 0, 28, 6, 4, options=STAT))
+P.append(panel("stat", "Batches with excursion exposure", f"SELECT count(DISTINCT production_batch_id) FILTER (WHERE cold_chain_status = 'Excursion exposure') AS batches FROM {T}", 6, 28, 6, 4, options=STAT))
+Q = "SELECT production_batch_id AS batch, medicine_id, carriers, shipment_lines, otif_pct, warehouse_id, storage_zone_id AS zone, days_stored, days_with_breach, breach_readings, degree_hours, max_deg_outside, unit_days_on_breach_days, cold_chain_status, quality_test_status FROM " + T + " ORDER BY degree_hours DESC, production_batch_id"
+t = panel("table", "Batch trace: carrier, storage zone and cold-chain exposure (filter by batch, medicine or zone)", Q, 0, 32, 24, 9)
+t["fieldConfig"]["defaults"]["custom"] = {"filterable": True}
+P.append(t)
+save("bi-7-iot-excursion-heatmap.json", "bi-iot-excursions", "BI-7 Cold-chain excursion heatmap and batch trace", ["phase3", "bi"], P)

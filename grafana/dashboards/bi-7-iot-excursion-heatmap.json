@@ -1,6 +1,6 @@
 {
  "uid": "bi-iot-excursions",
- "title": "BI-7 Cold-chain excursion heatmap",
+ "title": "BI-7 Cold-chain excursion heatmap and batch trace",
  "tags": [
   "phase3",
   "bi"
@@ -511,6 +511,124 @@
    ],
    "fieldConfig": {
     "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 13,
+   "type": "stat",
+   "title": "Batches stored in monitored zones",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(DISTINCT production_batch_id) AS batches FROM bi_batch_cold_chain_trace"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "stat",
+   "title": "Batches with excursion exposure",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 28,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT count(DISTINCT production_batch_id) FILTER (WHERE cold_chain_status = 'Excursion exposure') AS batches FROM bi_batch_cold_chain_trace"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "Batch trace: carrier, storage zone and cold-chain exposure (filter by batch, medicine or zone)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "staging-postgres"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "staging-postgres"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT production_batch_id AS batch, medicine_id, carriers, shipment_lines, otif_pct, warehouse_id, storage_zone_id AS zone, days_stored, days_with_breach, breach_readings, degree_hours, max_deg_outside, unit_days_on_breach_days, cold_chain_status, quality_test_status FROM bi_batch_cold_chain_trace ORDER BY degree_hours DESC, production_batch_id"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "filterable": true
+     }
+    },
     "overrides": []
    }
   }
