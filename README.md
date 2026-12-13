@@ -210,3 +210,19 @@ docker-compose.yml            Airflow, Postgres (airflow + staging) and Grafana
 - **Initial Load (`{"initial_load": true}`, 2023-01 to 2025-12-31):** 112,184 warehouse snapshots; 999 delivery lines; 561 manufacturing orders. Latest closing stock: 683,906 packs; FEFO: 96.43%; OTIF: 88.99%.
 - **Refresh 1 (`{"initial_load": false}`, Jan 2026):** 115,749 cumulative warehouse snapshots (+3,565); 1,027 delivery lines (+28); 581 manufacturing orders (+20). Latest closing stock: 418,473 packs; FEFO: 96.40%; OTIF: 87.93%.
 - **Refresh 2 (`{"initial_load": false}`, Feb 2026):** 118,969 cumulative warehouse snapshots (+3,220); 1,055 delivery lines (+28); 601 manufacturing orders (+20). Latest closing stock: 321,371 packs; FEFO: 96.40%; OTIF: 86.54%; <=90d at-risk value: $257,986.75.
+
+---
+
+## Milestone 4: End-to-End Traceability (EET) Data Mart and BI
+
+**Demo video:** [Milestone.4.EET.DWH.BI.Video](https://www.veed.io/view/eb606de3-99fb-45d3-99ac-f3a473934a28?panel=share)
+
+| Deliverable | File |
+|---|---|
+| Report | `deliverables/Milestone.4.Report.pdf` |
+| DWH Excel | `deliverables/Milestone.4.EET.DWH.Excel.xlsx` |
+| BI Excel | `deliverables/Milestone.4.EET.BI.Excel.xlsx` |
+| Airflow DAG | `dags/phase3_iot_pipeline.py` |
+| Dashboards | DE-4, BI-7, BI-8 in `grafana/dashboards/` |
+
+The IoT stream and the two refresh months (Jan and Feb 2026) are simulated.
