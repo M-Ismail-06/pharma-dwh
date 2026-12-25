@@ -274,3 +274,26 @@ python3 src/reset_iot_refreshes.py    # go back to the initial state
 
 ### Limits
 Sensors are only in three warehouses, not in vehicles. A batch trace shows exposure, not proven product damage. Delivery data did not change in this phase.
+
+---
+
+## Milestone 5 (Bonus): All Integrated (AI) Enterprise Fact Constellation & BI
+
+Unifies all three specialized Data Marts (**Phase 1 SDI**, **Phase 2 IER**, **Phase 3 EET**) into an Enterprise Fact Constellation Architecture via conformed dimensions (`dim_date`, `dim_medicine`, `dim_warehouse`, `dim_batch`, `dim_carrier`, `dim_storage_zone`).
+
+### Architecture & Components
+
+| Component | Status | Where to look |
+| :--- | :--- | :--- |
+| Enterprise Fact Constellation DDL & Build (`sum_ai_*`, `ai_pipeline_sla_log`) | Done | `sql/70_constellation_ddl.sql`, `sql/71_constellation_build.sql`, `src/load_ai_constellation.py` |
+| 24/7 Multi-Threaded Operational Simulator (7 streams) | Done | `src/simulate_24x7.py` |
+| Master Airflow DAG (`phase4_ai_constellation_pipeline`) w/ Sensors, Retries & SLA | Done | `dags/phase4_ai_constellation_pipeline.py`, `src/pipeline_tasks_ai.py` |
+| Cross-Mart Constellation Queries & Benchmarks (`Q31`–`Q35`) | Done | `src/queries_ai.py`, `src/run_queries_ai.py` |
+| Unified Dashboards (`BI-9` 360-Degree Intelligence & `DE-5` Unified Observability) | Done | `src/make_ai_dashboards.py`, `grafana/dashboards/bi-9-*.json`, `de-5-*.json` |
+| Milestone 5 PDF Report & Excel Deliverables | Done | `deliverables/Milestone.5.Report.pdf`, `deliverables/Milestone.5.AI.DWH.Excel.xlsx`, `deliverables/Milestone.5.AI.BI.Excel.xlsx` |
+
+### Master DAG (`phase4_ai_constellation_pipeline`)
+`simulate_24x7_data -> ingest_all_to_staging -> validate_all_marts -> sync_sdi_mart -> sync_ier_mart -> sync_eet_mart -> verify_cross_mart_sensors -> build_constellation -> publish_bi -> log_constellation_metrics`
+
+- **Retry & SLA Policy:** `retries=2`, `retry_delay=30s`, `sla=10 min` with `sla_miss_callback` and persistent logging in `ai_pipeline_sla_log` (`bi_ai_sla_log`).
+- **Cross-Mart Dependency Sensor:** `verify_cross_mart_sensors` (`PythonSensor`) verifies all 6 core fact tables across SDI, IER, and EET are populated before building `sum_ai_medicine_360_month`, `sum_ai_warehouse_360_month`, and `sum_ai_batch_lifecycle`.

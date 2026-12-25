@@ -25,6 +25,10 @@ TABLES = {
     "stream_batch_log": "bi_stream_batch_log",
     "dim_device": "bi_dim_device",
     "sum_batch_cold_chain_trace": "bi_batch_cold_chain_trace",
+    "sum_ai_medicine_360_month": "bi_ai_medicine_360_month",
+    "sum_ai_warehouse_360_month": "bi_ai_warehouse_360_month",
+    "sum_ai_batch_lifecycle": "bi_ai_batch_lifecycle",
+    "ai_pipeline_sla_log": "bi_ai_sla_log",
 }
 FLOATS = ("DECIMAL", "DOUBLE", "FLOAT", "HUGEINT")
 INTS = ("BIGINT", "INTEGER", "SMALLINT", "TINYINT", "UBIGINT", "UINTEGER")

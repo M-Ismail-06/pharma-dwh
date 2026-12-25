@@ -48,6 +48,10 @@ DUCK_TABLES = {
     "fact_sensor_reading": "IoT streaming (EET)", "fact_shipment_excursion": "IoT streaming (EET)", "stream_batch_log": "IoT streaming (EET)",
     "sum_thermal_exposure_hourly": "IoT streaming (EET)", "sum_iot_excursion_heatmap": "IoT streaming (EET)", "sum_iot_stream_daily": "IoT streaming (EET)",
     "sum_iot_carrier_warehouse": "IoT streaming (EET)", "sum_batch_cold_chain_trace": "IoT streaming (EET)",
+    "sum_ai_medicine_360_month": "Enterprise Constellation (AI)",
+    "sum_ai_warehouse_360_month": "Enterprise Constellation (AI)",
+    "sum_ai_batch_lifecycle": "Enterprise Constellation (AI)",
+    "ai_pipeline_sla_log": "Enterprise Constellation (AI)",
 }
 FACT_DATES = {
     "fact_pharmacy_sales": "sales_date_key",
